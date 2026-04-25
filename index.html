@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Gestão Financeira — Nery</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root {
+  --bg: #0f1117; --surface: #181c27; --surface2: #1f2435; --border: #2a3045;
+  --accent: #3b82f6; --accent2: #10b981; --accent3: #f59e0b; --danger: #ef4444;
+  --text: #e8eaf0; --muted: #6b7280;
+  --mono: 'DM Mono', monospace; --sans: 'DM Sans', sans-serif;
+}
+html, body { font-family: var(--sans); background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+#root { max-width: 480px; margin: 0 auto; padding-bottom: 80px; }
+
+.hero { background: linear-gradient(135deg,#1a2340,#0f1623); padding: 28px 20px 20px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+.hero-label { font-size: 10px; font-weight: 600; letter-spacing: 2px; color: var(--accent); text-transform: uppercase; margin-bottom: 3px; }
+.hero-title { font-size: 22px; font-weight: 700; }
+.hero-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+.month-bar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 20px; display: flex; align-items: center; gap: 10px; }
+.month-bar label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.month-bar input { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: var(--sans); font-size: 14px; padding: 8px 12px; outline: none; }
+.month-bar input:focus { border-color: var(--accent); }
+
+.nav-tabs { display: flex; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 89px; z-index: 99; overflow-x: auto; scrollbar-width: none; }
+.nav-tabs::-webkit-scrollbar { display: none; }
+.nav-tab { flex: none; padding: 11px 16px; font-size: 12px; font-weight: 600; color: var(--muted); border: none; background: none; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; }
+.nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.section-hdr { display: flex; align-items: center; gap: 10px; padding: 14px 20px 10px; border-top: 1px solid var(--border); background: var(--bg); }
+.section-icon { font-size: 18px; }
+.section-title { font-size: 13px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+.section-count { margin-left: auto; font-size: 11px; color: var(--muted); font-family: var(--mono); }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin: 0 16px 10px; padding: 14px; }
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.card-num { font-family: var(--mono); font-size: 11px; color: var(--accent); background: rgba(59,130,246,.12); padding: 2px 8px; border-radius: 20px; }
+.del-btn { background: rgba(239,68,68,.1); border: none; color: var(--danger); width: 28px; height: 28px; border-radius: 8px; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+
+.field { margin-bottom: 10px; }
+.field:last-child { margin-bottom: 0; }
+.field label { display: block; font-size: 11px; color: var(--muted); font-weight: 500; letter-spacing: .5px; margin-bottom: 5px; }
+.field input, .field select { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: var(--sans); font-size: 15px; padding: 10px 12px; outline: none; -webkit-appearance: none; }
+.field input:focus, .field select:focus { border-color: var(--accent); }
+.field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; background-color: var(--surface2); }
+.field select option { background: #1f2435; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.field-row .field { margin-bottom: 0; }
+
+.add-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 32px); margin: 0 16px 4px; padding: 12px; background: transparent; border: 1.5px dashed var(--border); border-radius: 12px; color: var(--muted); font-family: var(--sans); font-size: 13px; font-weight: 500; cursor: pointer; }
+.add-btn:active { background: var(--surface); border-color: var(--accent); color: var(--accent); }
+
+.total-pill { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; margin: 8px 16px 16px; font-size: 13px; }
+.total-pill span { color: var(--muted); }
+.total-pill strong { font-family: var(--mono); color: var(--accent2); font-size: 14px; }
+
+.summary-section { padding: 16px 16px 0; }
+.saldo-card { background: linear-gradient(135deg,#0d2137,#0f1f12); border: 1px solid #1a4a2a; border-radius: 16px; padding: 20px 16px; margin-bottom: 12px; }
+.saldo-label { font-size: 11px; color: #6ee7b7; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; }
+.saldo-value { font-family: var(--mono); font-size: 30px; font-weight: 500; }
+.saldo-mes { font-size: 11px; color: #6ee7b7; margin-top: 6px; }
+
+.summary-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 12px; }
+.summary-title { padding: 12px 16px; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+.summary-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid rgba(42,48,69,.5); font-size: 14px; }
+.summary-row:last-child { border-bottom: none; }
+.summary-row span { color: var(--muted); font-size: 13px; }
+.summary-row strong { font-family: var(--mono); }
+.green { color: var(--accent2); } .blue { color: var(--accent); } .yellow { color: var(--accent3); } .red { color: var(--danger); }
+
+.invest-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 12px; }
+.invest-title { padding: 12px 16px; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; border-bottom: 1px solid var(--border); color: var(--accent3); }
+.pct-selector { display: flex; gap: 8px; padding: 12px 16px 4px; }
+.pct-btn { flex: 1; padding: 8px; background: var(--surface2); border: 1.5px solid var(--border); border-radius: 10px; color: var(--muted); font-family: var(--sans); font-size: 12px; font-weight: 600; cursor: pointer; text-align: center; }
+.pct-btn.active { border-color: var(--accent3); color: var(--accent3); background: rgba(245,158,11,.08); }
+.invest-bar-wrap { padding: 10px 16px 8px; }
+.invest-bar-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+.invest-bar { height: 8px; background: var(--surface2); border-radius: 20px; overflow: hidden; display: flex; }
+.invest-bar-fixed { background: linear-gradient(90deg,#3b82f6,#60a5fa); transition: width .4s; }
+.invest-bar-var { background: linear-gradient(90deg,#f59e0b,#fbbf24); transition: width .4s; }
+.invest-split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 16px 14px; }
+.invest-block { background: var(--surface2); border-radius: 10px; padding: 12px; text-align: center; }
+.invest-block-label { font-size: 10px; color: var(--muted); margin-bottom: 4px; }
+.invest-block-val { font-family: var(--mono); font-size: 16px; font-weight: 500; }
+.invest-block-pct { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.invest-note { padding: 0 16px 14px; font-size: 10px; color: var(--muted); line-height: 1.6; }
+
+.taxa-card { margin: 0 16px 10px; background: rgba(59,130,246,.06); border: 1px solid rgba(59,130,246,.2); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.taxa-card span { color: #93c5fd; }
+.taxa-card strong { font-family: var(--mono); color: #60a5fa; }
+
+.wa-btn { width: 100%; padding: 16px; background: #25d366; border: none; border-radius: 12px; color: white; font-family: var(--sans); font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 8px; }
+.wa-btn:active { opacity: .85; }
+.wa-btn.sent { background: var(--accent2); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+
+const fmt = v => {
+  const n = parseFloat(String(v).replace(",","."));
+  if (!v || isNaN(n)) return "R$ —";
+  return new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(n);
+};
+
+const DIAS = ["5","10","15","20","25","30","Outro"];
+let uid = 1;
+const id = () => uid++;
+
+const emptyCliente = () => ({id:id(),nome:"",valor:"",dia:"5",obs:""});
+const emptyColab   = () => ({id:id(),nome:"",tipo:"PJ",valor:"",encargos:""});
+const emptyExtra   = () => ({id:id(),descricao:"",valor:""});
+
+function App() {
+  const [tab,setTab]         = useState("fat");
+  const [mes,setMes]         = useState("");
+  const [clientes,setC]      = useState([emptyCliente()]);
+  const [colabs,setK]        = useState([emptyColab()]);
+  const [fixos,setF]         = useState([
+    {id:id(),descricao:"Aluguel",valor:""},
+    {id:id(),descricao:"Uber / Transporte",valor:""},
+    {id:id(),descricao:"Alimentação",valor:""},
+    {id:id(),descricao:"Internet / Celular",valor:""},
+    {id:id(),descricao:"Plano de saúde",valor:""},
+  ]);
+  const [extras,setE]        = useState([]);
+  const [split,setSplit]     = useState(80);
+  const [sent,setSent]       = useState(false);
+
+  const upd = (set,id,field,val) => set(arr=>arr.map(x=>x.id===id?{...x,[field]:val}:x));
+
+  const totalFat   = clientes.reduce((s,c)=>s+(parseFloat(c.valor)||0),0);
+  const totalColab = colabs.reduce((s,c)=>s+(parseFloat(c.valor)||0)+(parseFloat(c.encargos)||0),0);
+  const totalFixos = [...fixos,...extras].reduce((s,f)=>s+(parseFloat(f.valor)||0),0);
+  const taxa       = 800;
+  const saldo      = totalFat - totalColab - totalFixos - taxa;
+  const inv        = saldo > 0 ? saldo : 0;
+  const fixaVal    = inv*(split/100);
+  const varVal     = inv*((100-split)/100);
+
+  const gerarTexto = () => [
+    `📊 RELATÓRIO FINANCEIRO — ${mes||"Mês não informado"}`,``,
+    `💰 FATURAMENTO`,
+    ...clientes.filter(c=>c.nome||c.valor).map(c=>`  • ${c.nome||"Sem nome"} | Dia ${c.dia} | ${fmt(c.valor)}`),
+    `  TOTAL: ${fmt(totalFat)}`,``,
+    `👥 COLABORADORES`,
+    ...colabs.filter(c=>c.nome||c.valor).map(c=>`  • ${c.nome||"Sem nome"} (${c.tipo}) | ${fmt(c.valor)}${c.encargos?` + enc. ${fmt(c.encargos)}`:"" }`),
+    `  TOTAL: ${fmt(totalColab)}`,``,
+    `🏠 GASTOS FIXOS`,
+    ...[...fixos,...extras].filter(f=>f.valor).map(f=>`  • ${f.descricao||"—"}: ${fmt(f.valor)}`),
+    `  TOTAL: ${fmt(totalFixos)}`,``,
+    `💼 Taxa gestão (André): R$ 800,00`,``,
+    `📈 RESUMO`,
+    `  Faturamento: ${fmt(totalFat)}`,
+    `  (-) Colaboradores: ${fmt(totalColab)}`,
+    `  (-) Gastos fixos: ${fmt(totalFixos)}`,
+    `  (-) Taxa André: R$ 800,00`,
+    `  = SALDO: ${fmt(saldo)}`,``,
+    `🏦 INVESTIMENTOS (${split}% fixa / ${100-split}% variável)`,
+    `  Renda fixa (CDB 100%+ CDI): ${fmt(fixaVal)}`,
+    `  Renda variável (Ações/FIIs): ${fmt(varVal)}`,
+  ].join("\n");
+
+  const enviar = () => {
+    const txt = gerarTexto();
+    const url = `https://wa.me/5579991470617?text=${encodeURIComponent(txt)}`;
+    setSent(true);
+    setTimeout(()=>setSent(false),3000);
+    window.open(url,"_blank");
+  };
+
+  return (
+    <div>
+      {/* HERO */}
+      <div className="hero">
+        <div className="hero-label">Gestão Financeira</div>
+        <div className="hero-title">Nery</div>
+        <div className="hero-sub">Preencha os campos abaixo pelo celular</div>
+      </div>
+
+      {/* MÊS */}
+      <div className="month-bar">
+        <label>Mês / Ano</label>
+        <input type="text" placeholder="ex: Junho 2025" value={mes} onChange={e=>setMes(e.target.value)}/>
+      </div>
+
+      {/* TABS */}
+      <div className="nav-tabs">
+        {[["fat","💰 Faturamento"],["col","👥 Colaboradores"],["fix","🏠 Fixos"],["res","📊 Resumo"]].map(([k,l])=>(
+          <button key={k} className={`nav-tab${tab===k?" active":""}`} onClick={()=>setTab(k)}>{l}</button>
+        ))}
+      </div>
+
+      {/* ===== FATURAMENTO ===== */}
+      <div className={`tab-content${tab==="fat"?" active":""}`}>
+        <div className="section-hdr">
+          <span className="section-icon">🏢</span>
+          <span className="section-title">Clientes / Contratos</span>
+          <span className="section-count">{clientes.length} empresa{clientes.length!==1?"s":""}</span>
+        </div>
+        {clientes.map((c,i)=>(
+          <div className="card" key={c.id}>
+            <div className="card-header">
+              <span className="card-num">#{i+1}</span>
+              {clientes.length>1&&<button className="del-btn" onClick={()=>setC(arr=>arr.filter(x=>x.id!==c.id))}>✕</button>}
+            </div>
+            <div className="field">
+              <label>NOME DA EMPRESA / CLÍNICA</label>
+              <input type="text" placeholder="Ex: Clínica Odonto Vida" value={c.nome} onChange={e=>upd(setC,c.id,"nome",e.target.value)}/>
+            </div>
+            <div className="field-row">
+              <div className="field">
+                <label>DIA DO PAGAMENTO</label>
+                <select value={c.dia} onChange={e=>upd(setC,c.id,"dia",e.target.value)}>
+                  {DIAS.map(d=><option key={d} value={d}>Dia {d}</option>)}
+                </select>
+              </div>
+              <div className="field">
+                <label>VALOR RECEBIDO</label>
+                <input type="number" inputMode="decimal" placeholder="0,00" value={c.valor} onChange={e=>upd(setC,c.id,"valor",e.target.value)}/>
+              </div>
+            </div>
+            <div className="field">
+              <label>OBSERVAÇÃO</label>
+              <input type="text" placeholder="Opcional" value={c.obs} onChange={e=>upd(setC,c.id,"obs",e.target.value)}/>
+            </div>
+          </div>
+        ))}
+        <button className="add-btn" onClick={()=>setC(arr=>[...arr,emptyCliente()])}>＋ Adicionar empresa</button>
+        <div className="total-pill"><span>Faturamento bruto total</span><strong>{fmt(totalFat)}</strong></div>
+      </div>
+
+      {/* ===== COLABORADORES ===== */}
+      <div className={`tab-content${tab==="col"?" active":""}`}>
+        <div className="section-hdr">
+          <span className="section-icon">👤</span>
+          <span className="section-title">Equipe / Pagamentos</span>
+          <span className="section-count">{colabs.length} pessoa{colabs.length!==1?"s":""}</span>
+        </div>
+        {colabs.map((c,i)=>(
+          <div className="card" key={c.id}>
+            <div className="card-header">
+              <span className="card-num">#{i+1}</span>
+              {colabs.length>1&&<button className="del-btn" onClick={()=>setK(arr=>arr.filter(x=>x.id!==c.id))}>✕</button>}
+            </div>
+            <div className="field">
+              <label>NOME / FUNÇÃO</label>
+              <input type="text" placeholder="Ex: João — Social Media" value={c.nome} onChange={e=>upd(setK,c.id,"nome",e.target.value)}/>
+            </div>
+            <div className="field">
+              <label>TIPO DE CONTRATO</label>
+              <select value={c.tipo} onChange={e=>upd(setK,c.id,"tipo",e.target.value)}>
+                {["PJ","CLT","Freelance","Estágio"].map(t=><option key={t}>{t}</option>)}
+              </select>
+            </div>
+            <div className="field-row">
+              <div className="field">
+                <label>HONORÁRIO / SALÁRIO</label>
+                <input type="number" inputMode="decimal" placeholder="0,00" value={c.valor} onChange={e=>upd(setK,c.id,"valor",e.target.value)}/>
+              </div>
+              <div className="field">
+                <label>ENCARGOS / IMPOSTOS</label>
+                <input type="number" inputMode="decimal" placeholder="0,00" value={c.encargos} onChange={e=>upd(setK,c.id,"encargos",e.target.value)}/>
+              </div>
+            </div>
+          </div>
+        ))}
+        <button className="add-btn" onClick={()=>setK(arr=>[...arr,emptyColab()])}>＋ Adicionar colaborador</button>
+        <div className="total-pill"><span>Total folha de pagamento</span><strong>{fmt(totalColab)}</strong></div>
+      </div>
+
+      {/* ===== GASTOS FIXOS ===== */}
+      <div className={`tab-content${tab==="fix"?" active":""}`}>
+        <div className="section-hdr">
+          <span className="section-icon">🏠</span>
+          <span className="section-title">Gastos Fixos Mensais</span>
+        </div>
+        {fixos.map(f=>(
+          <div className="card" key={f.id}>
+            <div className="field-row">
+              <div className="field" style={{gridColumn:"1/2"}}>
+                <label>DESPESA</label>
+                <input type="text" value={f.descricao} onChange={e=>upd(setF,f.id,"descricao",e.target.value)}/>
+              </div>
+              <div className="field">
+                <label>VALOR</label>
+                <input type="number" inputMode="decimal" placeholder="0,00" value={f.valor} onChange={e=>upd(setF,f.id,"valor",e.target.value)}/>
+              </div>
+            </div>
+          </div>
+        ))}
+        {extras.map(f=>(
+          <div className="card" key={f.id}>
+            <div className="card-header">
+              <span className="card-num">extra</span>
+              <button className="del-btn" onClick={()=>setE(arr=>arr.filter(x=>x.id!==f.id))}>✕</button>
+            </div>
+            <div className="field-row">
+              <div className="field">
+                <label>DESPESA</label>
+                <input type="text" placeholder="Descrição" value={f.descricao} onChange={e=>upd(setE,f.id,"descricao",e.target.value)}/>
+              </div>
+              <div className="field">
+                <label>VALOR</label>
+                <input type="number" inputMode="decimal" placeholder="0,00" value={f.valor} onChange={e=>upd(setE,f.id,"valor",e.target.value)}/>
+              </div>
+            </div>
+          </div>
+        ))}
+        <button className="add-btn" onClick={()=>setE(arr=>[...arr,emptyExtra()])}>＋ Adicionar gasto</button>
+        <div className="taxa-card">
+          <span>💼 Taxa gestão — André</span>
+          <strong>R$ 800,00</strong>
+        </div>
+        <div className="total-pill"><span>Total gastos + taxa</span><strong>{fmt(totalFixos+taxa)}</strong></div>
+      </div>
+
+      {/* ===== RESUMO ===== */}
+      <div className={`tab-content${tab==="res"?" active":""}`}>
+        <div className="summary-section">
+          <div className="saldo-card">
+            <div className="saldo-label">Saldo disponível para investir</div>
+            <div className="saldo-value" style={{color:saldo>=0?"#34d399":"#f87171"}}>{fmt(saldo)}</div>
+            <div className="saldo-mes">{mes||"Mês não informado"}</div>
+          </div>
+
+          <div className="summary-card">
+            <div className="summary-title" style={{color:"#60a5fa"}}>📊 Demonstrativo</div>
+            <div className="summary-row"><span>Faturamento bruto</span><strong className="green">{fmt(totalFat)}</strong></div>
+            <div className="summary-row"><span>(-) Colaboradores</span><strong className="red">-{fmt(totalColab)}</strong></div>
+            <div className="summary-row"><span>(-) Gastos fixos</span><strong className="red">-{fmt(totalFixos)}</strong></div>
+            <div className="summary-row"><span>(-) Taxa André</span><strong className="red">-{fmt(taxa)}</strong></div>
+            <div className="summary-row" style={{borderTop:"1px solid var(--border)"}}>
+              <span style={{fontWeight:600,color:"var(--text)"}}>= Saldo</span>
+              <strong className={saldo>=0?"green":"red"}>{fmt(saldo)}</strong>
+            </div>
+          </div>
+
+          <div className="invest-card">
+            <div className="invest-title">🏦 Alocação de investimentos</div>
+            <div className="pct-selector">
+              {[[70,30],[80,20],[90,10]].map(([f,v])=>(
+                <button key={f} className={`pct-btn${split===f?" active":""}`} onClick={()=>setSplit(f)}>{f}% / {v}%</button>
+              ))}
+            </div>
+            <div className="invest-bar-wrap">
+              <div className="invest-bar-label">
+                <span>🔵 Renda Fixa {split}%</span>
+                <span>🟡 Variável {100-split}%</span>
+              </div>
+              <div className="invest-bar">
+                <div className="invest-bar-fixed" style={{width:`${split}%`}}/>
+                <div className="invest-bar-var" style={{width:`${100-split}%`}}/>
+              </div>
+            </div>
+            <div className="invest-split">
+              <div className="invest-block">
+                <div className="invest-block-label">Renda Fixa</div>
+                <div className="invest-block-val blue">{fmt(fixaVal)}</div>
+                <div className="invest-block-pct">CDB 100%+ CDI</div>
+              </div>
+              <div className="invest-block">
+                <div className="invest-block-label">Renda Variável</div>
+                <div className="invest-block-val yellow">{fmt(varVal)}</div>
+                <div className="invest-block-pct">Ações + FIIs</div>
+              </div>
+            </div>
+            <div className="invest-note">Sugestão variável: BBSE3, ITSA4, PRIO3, FIIs conservadores</div>
+          </div>
+
+          <button className={`wa-btn${sent?" sent":""}`} onClick={enviar}>
+            {sent ? "✅ WhatsApp aberto!" : "📲 Enviar relatório para André"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
